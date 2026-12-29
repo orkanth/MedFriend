@@ -1,0 +1,48 @@
+<app-page-header title="My Patients" subtitle="You only see patients who have approved your access." />
+
+<div class="grid cols-3 stats">
+  <app-stat-card icon="users" tone="blue" [value]="stats().linked" label="Linked patients" />
+  <app-stat-card icon="bell" tone="red" [value]="stats().withAlerts" label="Patients with alerts" />
+  <app-stat-card icon="cal" tone="amber" [value]="stats().pending" label="Awaiting approval" />
+</div>
+
+<div class="split">
+  <section class="card">
+    <div class="toolbar">
+      <label class="search"><app-icon name="search" [size]="16" />
+        <input type="search" placeholder="Search patients" [ngModel]="query()" (ngModelChange)="query.set($event)" aria-label="Search patients" /></label>
+      <button type="button" class="chip" [class.on]="onlyAlerts()" (click)="onlyAlerts.set(!onlyAlerts())">With alerts</button>
+    </div>
+
+    @if (rows().length) {
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Patient</th><th>Age / sex</th><th>Hospital</th><th>Last upload</th><th>Alerts</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (p of rows(); track p.id) {
+              <tr [class.clickable]="p.status === 'ACTIVE'" (click)="open(p)" (keyup.enter)="open(p)" [attr.tabindex]="p.status === 'ACTIVE' ? 0 : null">
+                <td class="strong">{{ p.name }}</td>
+                <td class="muted">{{ p.age }} / {{ p.sex }}</td>
+                <td class="muted">{{ p.hospital }}</td>
+                <td class="muted">{{ p.lastUpload ? (p.lastUpload | date: 'dd MMM yyyy') : '-' }}</td>
+                <td>@if (p.openAlerts) { <app-badge tone="red">{{ p.openAlerts }}</app-badge> } @else { <span class="muted">0</span> }</td>
+                <td><app-badge [tone]="p.status === 'ACTIVE' ? 'green' : 'amber'">{{ p.status === 'ACTIVE' ? 'Linked' : 'Pending' }}</app-badge></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <app-empty-state icon="users" title="No patients found" message="Try clearing the search or the alert filter." />
+    }
+  </section>
+
+  <aside class="card">
+    <div class="card-title">Request access</div>
+    <p class="small muted">Enter the patient's email. They must approve before you can see anything.</p>
+    <div class="field"><label for="pe">Patient email</label>
+      <div class="control"><input id="pe" type="email" placeholder="patient@example.com" [ngModel]="email()" (ngModelChange)="email.set($event)" (keyup.enter)="request()" /></div></div>
+    <button type="button" class="btn block" (click)="request()">Send request</button>
+    @if (message(); as m) { <p class="small msg" role="status">{{ m }}</p> }
+  </aside>
+</div>

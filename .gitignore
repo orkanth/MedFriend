@@ -1,0 +1,11 @@
+node_modules
+dist
+.nx
+.angular
+__pycache__
+.venv
+.env
+*.pyc
+tmp
+.pytest_cache
+.env

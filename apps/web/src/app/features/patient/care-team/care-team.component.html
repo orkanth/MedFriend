@@ -1,0 +1,50 @@
+<app-page-header title="Care Team" subtitle="Doctors who can see your records. You are always in control." />
+
+<div class="split">
+  <div class="stack">
+    @if (pending().length) {
+      <section class="card waiting">
+        <div class="card-title"><app-icon name="bell" [size]="17" /> Requests waiting for you</div>
+        @for (l of pending(); track l.id) {
+          <div class="person">
+            <span class="av">{{ l.doctor.name.replace('Dr. ', '')[0] }}</span>
+            <div class="info"><b>{{ l.doctor.name }}</b><div class="small muted">{{ l.doctor.speciality }} - {{ l.doctor.hospitals }}</div>
+              <div class="small">wants to view your records.</div></div>
+            <button type="button" class="btn sm" (click)="approve(l.id)">Approve</button>
+            <button type="button" class="btn sm secondary" (click)="remove(l.id)">Decline</button>
+          </div>
+        }
+      </section>
+    }
+
+    <section class="card">
+      <div class="card-title">Your care team</div>
+      @for (l of active(); track l.id) {
+        <div class="person">
+          <span class="av">{{ l.doctor.name.replace('Dr. ', '')[0] }}</span>
+          <div class="info"><b>{{ l.doctor.name }}</b> <app-badge tone="green">Linked</app-badge>
+            <div class="small muted">{{ l.doctor.speciality }} - {{ l.doctor.hospitals }}</div></div>
+          <button type="button" class="btn danger sm" (click)="remove(l.id)">Remove access</button>
+        </div>
+      } @empty {
+        <app-empty-state icon="stethoscope" title="No doctors linked" message="Add a doctor below if you want them to see your records." />
+      }
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-title">Find a doctor</div>
+    <label class="search"><app-icon name="search" [size]="16" />
+      <input type="search" placeholder="Name, speciality or hospital" [ngModel]="query()" (ngModelChange)="query.set($event)" aria-label="Search doctors" /></label>
+    @for (d of results(); track d.id) {
+      <div class="person compact">
+        <span class="av">{{ d.name.replace('Dr. ', '')[0] }}</span>
+        <div class="info"><b>{{ d.name }}</b><div class="small muted">{{ d.speciality }} - {{ d.hospitals }}</div></div>
+        <button type="button" class="btn sm" (click)="add(d)">Add</button>
+      </div>
+    } @empty {
+      <p class="muted none">No other verified doctors match.</p>
+    }
+    <p class="small muted note"><app-icon name="lock" [size]="14" /> Adding a doctor gives them access to your records. You can remove them at any time, and every view is logged.</p>
+  </section>
+</div>

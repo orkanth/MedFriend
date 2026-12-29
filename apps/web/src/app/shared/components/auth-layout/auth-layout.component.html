@@ -1,0 +1,23 @@
+<div class="shell">
+  <aside class="brand">
+    <div class="logo">
+      <span class="logo-mark"><app-icon name="heart" [size]="19" /></span>
+      MedFriend
+    </div>
+    <h1>{{ headline() }}</h1>
+    <p class="lead">{{ lead() }}</p>
+    @if (showPoints()) {
+      <ul class="points">
+        @for (p of points; track p.title) {
+          <li>
+            <span class="ico"><app-icon [name]="p.icon" [size]="20" /></span>
+            <div><b>{{ p.title }}</b><span>{{ p.text }}</span></div>
+          </li>
+        }
+      </ul>
+    }
+  </aside>
+  <main class="panel">
+    <div class="card-area"><ng-content /></div>
+  </main>
+</div>

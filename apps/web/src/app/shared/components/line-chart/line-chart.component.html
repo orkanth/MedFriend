@@ -1,0 +1,20 @@
+<svg [attr.viewBox]="'0 0 ' + model().W + ' ' + model().H" role="img" [attr.aria-label]="summary()" preserveAspectRatio="xMidYMid meet">
+  @for (t of model().ticks; track $index) {
+    <line [attr.x1]="model().L" [attr.x2]="model().W - model().R" [attr.y1]="t.y" [attr.y2]="t.y" class="grid" />
+    <text [attr.x]="model().L - 8" [attr.y]="t.y + 4" class="axis" text-anchor="end">{{ t.label }}</text>
+  }
+  @if (model().band; as b) {
+    <rect [attr.x]="model().L" [attr.y]="b.top" [attr.width]="model().W - model().L - model().R" [attr.height]="b.height" class="band" />
+  }
+  <path [attr.d]="model().area" [attr.fill]="color()" opacity="0.08" />
+  <path [attr.d]="model().line" fill="none" [attr.stroke]="color()" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+  @for (d of model().dots; track $index) {
+    <circle [attr.cx]="d.x" [attr.cy]="d.y" [attr.r]="d.last ? 5.5 : 3.5" [attr.fill]="d.out ? '#dc2626' : color()" stroke="#fff" stroke-width="2">
+      <title>{{ d.full }}: {{ d.value }} {{ unit() }}</title>
+    </circle>
+    <text [attr.x]="d.x" [attr.y]="d.y - 11" class="val" text-anchor="middle">{{ d.value }}</text>
+    @if (d.showLabel) {
+      <text [attr.x]="d.x" [attr.y]="model().H - 8" class="axis" text-anchor="middle">{{ d.label }}</text>
+    }
+  }
+</svg>

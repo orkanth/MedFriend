@@ -1,0 +1,55 @@
+@if (rec(); as r) {
+  <app-page-header [title]="r.row.name" [subtitle]="r.row.age + ' years - ' + r.row.sex + ' - ' + r.row.hospital">
+    <a class="btn secondary" routerLink="/doctor/patients"><app-icon name="users" [size]="16" /> All patients</a>
+  </app-page-header>
+
+  <div class="split">
+    <div class="stack">
+      <section class="card profile">
+        <div><span class="small muted">Blood group</span><b>{{ r.bloodGroup }}</b></div>
+        <div><span class="small muted">Conditions</span><b>{{ r.conditions.join(', ') || '-' }}</b></div>
+        <div><span class="small muted">Medicines</span>
+          <b>@for (m of r.medications; track m.drug) { {{ m.drug }} {{ m.dose }} ({{ m.frequency }})@if (!$last) {, } }</b></div>
+        <div><span class="small muted">Open alerts</span><b>{{ r.row.openAlerts }}</b></div>
+      </section>
+
+      @if (r.alerts.length) {
+        <section class="card">
+          <div class="card-title">Alerts</div>
+          @for (a of r.alerts; track a.id) {
+            <div class="al"><app-badge [tone]="a.severity | tone">{{ a.severity }}</app-badge><span class="small">{{ a.message }}</span></div>
+          }
+        </section>
+      }
+
+      <div class="grid cols-2">
+        @for (t of r.trends; track t.name) {
+          <section class="card">
+            <div class="card-title">{{ t.name }} <span class="muted small">({{ t.unit }})</span><span class="spacer"></span><app-badge [tone]="t.flag | tone">{{ label(t) }}</app-badge></div>
+            <app-line-chart [points]="t.points" [refLow]="t.refLow" [refHigh]="t.refHigh" [unit]="t.unit" [name]="t.name" />
+          </section>
+        }
+      </div>
+
+      <section class="card">
+        <div class="card-title">Documents</div>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Document</th><th>Type</th><th>Date</th></tr></thead>
+          <tbody>@for (d of r.documents; track d.id) { <tr><td class="strong">{{ d.title }}</td><td class="muted">{{ d.type | docType }}</td><td class="muted">{{ d.reportDate | date: 'dd MMM yyyy' }}</td></tr> }</tbody>
+        </table></div>
+      </section>
+    </div>
+
+    <div class="chat">
+      <app-chat-panel mode="DOCTOR" title="Ask about this patient" subtitle="Uses this patient's records only"
+                      intro="Ask for a summary, trends or what changed. Every answer shows its source."
+                      [suggestions]="suggestions" />
+    </div>
+  </div>
+} @else {
+  <section class="card">
+    <app-empty-state icon="lock" title="No access to this patient" message="The patient has not approved your access, or the link has been removed.">
+      <a class="btn" routerLink="/doctor/patients">Back to patients</a>
+    </app-empty-state>
+  </section>
+}

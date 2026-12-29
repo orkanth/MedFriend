@@ -1,0 +1,44 @@
+<app-page-header title="My Records" subtitle="Every report, prescription and document you have uploaded.">
+  <a class="btn" routerLink="/patient/upload"><app-icon name="upload" [size]="16" /> Upload</a>
+</app-page-header>
+
+<section class="card">
+  <div class="toolbar">
+    <div class="chips">
+      @for (f of filters; track f.key) {
+        <button type="button" class="chip" [class.on]="filter() === f.key" (click)="filter.set(f.key)">{{ f.label }}</button>
+      }
+    </div>
+    <label class="search">
+      <app-icon name="search" [size]="16" />
+      <input type="search" placeholder="Search by title" [ngModel]="query()" (ngModelChange)="query.set($event)" aria-label="Search records" />
+    </label>
+  </div>
+
+  @if (rows().length) {
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Document</th><th>Type</th><th>Report date</th><th>Values</th><th>Flags</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (r of rows(); track r.doc.id) {
+            <tr>
+              <td><a class="strong doc-link" [routerLink]="['/patient/records', r.doc.id]">{{ r.doc.title }}</a>
+                @if (r.doc.hospitalName) { <div class="small muted">{{ r.doc.hospitalName }}</div> }</td>
+              <td class="muted">{{ r.doc.type | docType }}</td>
+              <td class="muted">{{ r.doc.reportDate | date: 'dd MMM yyyy' }}</td>
+              <td class="muted">{{ r.doc.observations.length || '-' }}</td>
+              <td>
+                @if (r.abnormal) { <app-badge tone="red">{{ r.abnormal }} abnormal</app-badge> } @else { <span class="muted">-</span> }
+              </td>
+              <td>
+                @if (r.needsReview) { <app-badge tone="amber">Needs review</app-badge> } @else { <app-badge [tone]="r.doc.status | tone">Ready</app-badge> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state icon="file" title="No records found" message="Try a different filter, or upload your first report." />
+  }
+</section>

@@ -1,0 +1,24 @@
+name: medfriend
+
+# Only the database is wired up for now. When apps/api and apps/ai-service have code,
+# add their services here (see docs/architecture.md for ports and environment).
+services:
+  db:
+    build: ./infra/db            # PostgreSQL 16 + pgvector
+    container_name: medfriend-db
+    environment:
+      POSTGRES_USER: medfriend
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medfriend}
+      POSTGRES_DB: medfriend
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medfriend -d medfriend"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

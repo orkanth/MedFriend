@@ -1,0 +1,11 @@
+h2 { font-size: 28px; margin-bottom: 6px; }
+.sub { color: var(--muted); margin-bottom: 24px; }
+.form { display: flex; flex-direction: column; gap: 16px; }
+.with-toggle { padding-right: 64px; }
+.between { justify-content: space-between; font-size: 13px; }
+.row { display: flex; align-items: center; }
+.foot { text-align: center; color: var(--muted); margin-top: 20px; }
+.foot a { font-weight: 600; text-decoration: none; }
+.demo { margin-top: 22px; padding: 12px 14px; background: var(--blue-50); border-radius: 12px; }
+.demo-btns { display: flex; gap: 8px; margin-top: 8px; }
+.privacy { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; gap: 8px; align-items: flex-start; }

@@ -1,0 +1,40 @@
+<app-page-header title="Doctors" subtitle="Verify doctors before they can request patient access." />
+
+<div class="grid cols-3 stats">
+  <app-stat-card icon="stethoscope" tone="blue" [value]="verified().length + pending().length" label="Registered doctors" />
+  <app-stat-card icon="shield" tone="green" [value]="verified().length" label="Verified" />
+  <app-stat-card icon="bell" tone="amber" [value]="pending().length" label="Waiting for review" />
+</div>
+
+<div class="stack">
+  <section class="card">
+    <div class="card-title">Waiting for verification</div>
+    @if (pending().length) {
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Doctor</th><th>Speciality</th><th>Registration no.</th><th>Registered</th><th></th></tr></thead>
+        <tbody>
+          @for (d of pending(); track d.id) {
+            <tr><td><b>{{ d.name }}</b><div class="small muted">{{ d.email }}</div></td><td>{{ d.speciality }}</td><td class="muted">{{ d.registrationNo }}</td><td class="muted">{{ d.registeredAt | date: 'dd MMM yyyy' }}</td>
+              <td class="right"><button type="button" class="btn sm" (click)="set(d, true)">Verify</button></td></tr>
+          }
+        </tbody>
+      </table></div>
+    } @else {
+      <app-empty-state icon="check" title="All caught up" message="No doctors are waiting for review." />
+    }
+  </section>
+
+  <section class="card">
+    <div class="card-title">Verified doctors</div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Doctor</th><th>Speciality</th><th>Registration no.</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (d of verified(); track d.id) {
+          <tr><td><b>{{ d.name }}</b><div class="small muted">{{ d.email }}</div></td><td>{{ d.speciality }}</td><td class="muted">{{ d.registrationNo }}</td>
+            <td><app-badge tone="green">Verified</app-badge></td>
+            <td class="right"><button type="button" class="btn danger sm" (click)="set(d, false)">Remove verification</button></td></tr>
+        }
+      </tbody>
+    </table></div>
+  </section>
+</div>

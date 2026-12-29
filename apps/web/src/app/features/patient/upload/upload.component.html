@@ -1,0 +1,82 @@
+<app-page-header title="Upload records" subtitle="Add reports, prescriptions and other documents." />
+
+<div class="split">
+  <div class="stack">
+    <section class="card drop" [class.over]="dragging()" (dragover)="onDrag($event, true)" (dragleave)="onDrag($event, false)" (drop)="onDrop($event)">
+      <span class="cloud"><app-icon name="cloud" [size]="28" /></span>
+      <h3>Drag and drop your files here</h3>
+      <p class="muted">PDF, JPG or PNG up to 25 MB. You can also take a photo of a paper report.</p>
+      <div class="row center">
+        <label class="btn">Browse files<input type="file" hidden multiple accept="application/pdf,image/jpeg,image/png" (change)="onPick($event)" /></label>
+        
+      </div>
+    </section>
+
+    @for (e of errors(); track e) {
+      <div class="error-box" role="alert">{{ e }}</div>
+    }
+
+    @if (files().length) {
+      <section class="card">
+        <div class="card-title">Ready to upload ({{ files().length }})</div>
+        @for (f of files(); track $index) {
+          <div class="file">
+            <app-icon name="file" [size]="18" /> <span class="name">{{ f.name }}</span>
+            <span class="muted small">{{ (f.size / 1024).toFixed(0) }} KB</span>
+            <button type="button" class="x" (click)="removeFile($index)" [attr.aria-label]="'Remove ' + f.name"><app-icon name="x" [size]="15" /></button>
+          </div>
+        }
+      </section>
+    }
+
+    <section class="card">
+      <div class="card-title">Upload queue <span class="spacer"></span>
+        @if (hasFinished()) { <button type="button" class="link-btn" (click)="clearFinished()">Clear finished</button> }
+      </div>
+      @for (i of queue(); track i.id) {
+        <div class="item">
+          <div class="row"><b class="name">{{ i.fileName }}</b><span class="spacer"></span><span class="muted small">{{ i.sizeKb }} KB</span></div>
+          <div class="bar"><span [style.width.%]="i.progress"></span></div>
+          <div class="small" [class.done]="i.stage === stages.length - 1">
+            @if (i.stage === stages.length - 1) {
+              Done - added to <a routerLink="/patient/records">My Records</a>
+            } @else {
+              {{ stages[i.stage] }}...
+            }
+          </div>
+        </div>
+      } @empty {
+        <p class="muted">Nothing uploading. Files you add appear here and move through: upload, OCR, value extraction, AI comparison.</p>
+      }
+      <ol class="stages">
+        @for (s of stages; track s) { <li>{{ s }}</li> }
+      </ol>
+    </section>
+  </div>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card-title">Document details</div>
+    <div class="stack tight">
+      <div class="field">
+        <span class="label">Document type</span>
+        <div class="chips">
+          @for (t of types; track t.key) {
+            <button type="button" class="chip" [class.on]="type() === t.key" (click)="type.set(t.key)">{{ t.label }}</button>
+          }
+        </div>
+      </div>
+      <div class="field"><label for="date">Report date</label><div class="control"><input id="date" type="date" formControlName="reportDate" /></div></div>
+      <div class="field">
+        <label for="doctor">Doctor <span class="muted">(optional)</span></label>
+        <div class="control"><select id="doctor" formControlName="doctor"><option value="">Choose doctor</option>@for (d of care.doctors; track d.id) { <option [value]="d.name">{{ d.name }} - {{ d.speciality }}</option> }</select></div>
+      </div>
+      <div class="field">
+        <label for="hospital">Hospital / lab <span class="muted">(optional)</span></label>
+        <div class="control"><select id="hospital" formControlName="hospital"><option value="">Choose hospital</option>@for (h of care.hospitals; track h) { <option [value]="h">{{ h }}</option> }</select></div>
+      </div>
+      <div class="field"><label for="notes">Notes <span class="muted">(optional)</span></label><div class="control"><textarea id="notes" formControlName="notes" placeholder="Anything you want to remember about this report"></textarea></div></div>
+      <button class="btn block" type="submit" [disabled]="!files().length">Upload &amp; analyse</button>
+      @if (!files().length) { <p class="small muted">Choose at least one file first.</p> }
+    </div>
+  </form>
+</div>

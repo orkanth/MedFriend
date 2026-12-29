@@ -1,0 +1,58 @@
+<section class="panel card">
+  <header class="head">
+    <span class="ico"><app-icon name="chat" [size]="18" /></span>
+    <div>
+      <b>{{ title() }}</b>
+      <div class="small muted">{{ subtitle() }}</div>
+    </div>
+  </header>
+
+  <div class="log" #log aria-live="polite">
+    @if (!messages().length) {
+      <p class="intro">{{ intro() }}</p>
+    }
+    @for (m of messages(); track $index) {
+      @if (m.role === 'user') {
+        <div class="msg user">{{ m.text }}</div>
+      } @else {
+        <div class="msg bot">
+          <p>{{ m.text }}</p>
+          @if (m.steps?.length) {
+            <div class="sub-title">Suggested next steps</div>
+            <ol>
+              @for (s of m.steps; track s) {
+                <li>{{ s }}</li>
+              }
+            </ol>
+          }
+          @if (m.citations?.length) {
+            <div class="sub-title">Sources</div>
+            <div class="sources">
+              @for (c of m.citations; track c.title) {
+                <span class="src"><app-icon name="file" [size]="13" /> {{ c.title }} - {{ c.date }}</span>
+              }
+            </div>
+          }
+          <p class="disc">Information only, not a diagnosis. {{ mode() === 'DOCTOR' ? 'Records may be incomplete.' : 'Please talk to your doctor.' }}</p>
+        </div>
+      }
+    }
+    @if (typing()) {
+      <div class="msg bot typing" aria-label="Assistant is typing"><span></span><span></span><span></span></div>
+    }
+  </div>
+
+  <footer class="foot">
+    @if (suggestions().length) {
+      <div class="chips">
+        @for (s of suggestions(); track s) {
+          <button type="button" class="chip" (click)="send(s)" [disabled]="typing()">{{ s }}</button>
+        }
+      </div>
+    }
+    <form class="composer" (ngSubmit)="send()">
+      <input name="q" [(ngModel)]="draft" placeholder="Ask a question..." autocomplete="off" aria-label="Your question" />
+      <button class="btn" type="submit" [disabled]="typing() || !draft.trim()" aria-label="Send"><app-icon name="send" [size]="16" /></button>
+    </form>
+  </footer>
+</section>

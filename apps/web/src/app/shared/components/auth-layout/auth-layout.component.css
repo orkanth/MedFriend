@@ -1,0 +1,26 @@
+:host { display: block; min-height: 100vh; }
+.shell { display: grid; grid-template-columns: minmax(380px, 42%) 1fr; min-height: 100vh; }
+
+.brand { background: linear-gradient(155deg, var(--blue-900), var(--blue-700) 55%, var(--blue-500)); color: #fff; padding: 56px; display: flex; flex-direction: column; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; margin-bottom: 72px; }
+.logo-mark { width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, .2); display: grid; place-items: center; }
+h1 { font-size: 38px; line-height: 1.15; margin-bottom: 16px; max-width: 460px; }
+.lead { font-size: 16px; opacity: .9; max-width: 430px; margin-bottom: 44px; }
+
+.points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+.points li { display: flex; gap: 14px; align-items: center; }
+.ico { width: 40px; height: 40px; border-radius: 11px; background: rgba(255, 255, 255, .18); display: grid; place-items: center; flex-shrink: 0; }
+.points b { display: block; }
+.points span:not(.ico) { opacity: .85; font-size: 13px; }
+
+.panel { background: #fff; display: grid; place-items: center; padding: 32px 24px; }
+.card-area { width: 100%; max-width: 420px; }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  .brand { padding: 28px 24px; }
+  h1 { font-size: 26px; }
+  .logo { margin-bottom: 24px; }
+  .lead { margin-bottom: 0; }
+  .points { display: none; }
+}

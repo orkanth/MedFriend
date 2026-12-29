@@ -1,0 +1,51 @@
+<app-page-header title="Alerts &amp; suggestions" [subtitle]="openCount() + ' open alerts - ' + gaps().length + ' suggestions'" />
+
+<div class="split">
+  <div>
+    <div class="chips">
+      @for (f of filters; track f) {
+        <button type="button" class="chip" [class.on]="filter() === f" (click)="filter.set(f)">{{ f === 'ALL' ? 'All' : f[0] + f.slice(1).toLowerCase() }}</button>
+      }
+    </div>
+
+    @for (a of visible(); track a.id) {
+      <article class="card alert" [attr.data-sev]="a.severity" [class.seen]="a.seen">
+        <span class="bar"></span>
+        <div class="body">
+          <div class="row">
+            <app-badge [tone]="a.severity | tone">{{ a.severity }}</app-badge>
+            @if (a.seen) { <span class="small muted">Dismissed</span> }
+            <span class="spacer"></span>
+            <span class="small muted">{{ a.createdAt | date: 'dd MMM yyyy' }}</span>
+          </div>
+          <p>{{ a.message }}</p>
+          <div class="row">
+            <a class="btn sm" routerLink="/patient/dashboard">View trend</a>
+            <a class="btn sm secondary" routerLink="/patient/assistant">Ask AI</a>
+            @if (!a.seen) { <button type="button" class="btn sm secondary" (click)="dismiss(a.id)">Dismiss</button> }
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <section class="card"><app-empty-state icon="bell" title="No alerts here" message="When a new report changes something, it shows up in this list." /></section>
+    }
+  </div>
+
+  <aside class="card">
+    <div class="card-title"><app-icon name="warn" [size]="18" /> Might be missing</div>
+    <p class="small muted intro">Based on your records and your medicines.</p>
+    @for (g of gaps(); track g.id) {
+      <div class="gap">
+        <span class="plus"><app-icon name="plus" [size]="16" /></span>
+        <div class="info"><b>{{ g.title }}</b><div class="small muted">{{ g.reason }}</div></div>
+        <div class="col">
+          <button type="button" class="btn sm secondary" (click)="act(g)">{{ g.action === 'UPLOAD' ? 'Upload' : g.action === 'ADD_DOCTOR' ? 'Add' : 'Book' }}</button>
+          <button type="button" class="link-btn small" (click)="skip(g)">Skip</button>
+        </div>
+      </div>
+    } @empty {
+      <p class="muted">Nothing missing right now.</p>
+    }
+    <p class="small muted note">Suggestions are prompts to talk to your doctor, not a diagnosis.</p>
+  </aside>
+</div>

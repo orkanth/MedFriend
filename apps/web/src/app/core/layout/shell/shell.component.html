@@ -1,0 +1,10 @@
+<div class="app">
+  <app-sidebar [open]="menuOpen()" (navigated)="menuOpen.set(false)" />
+  @if (menuOpen()) {
+    <div class="backdrop" (click)="menuOpen.set(false)" aria-hidden="true"></div>
+  }
+  <div class="main">
+    <app-topbar (menuClick)="menuOpen.set(!menuOpen())" />
+    <main class="content" id="content"><router-outlet /></main>
+  </div>
+</div>

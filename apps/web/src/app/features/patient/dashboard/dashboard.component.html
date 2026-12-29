@@ -1,0 +1,83 @@
+<app-page-header title="Dashboard" [subtitle]="'Good day, ' + firstName() + '. Here is how your health data looks today.'">
+  <a class="btn" routerLink="/patient/upload"><app-icon name="upload" [size]="16" /> Upload report</a>
+</app-page-header>
+
+<div class="grid cols-4 stats">
+  <app-stat-card icon="file" tone="blue" [value]="data().counts.documents" label="Documents stored" />
+  <app-stat-card icon="bell" tone="red" [value]="data().counts.openAlerts" label="Open alerts" />
+  <app-stat-card icon="trending" tone="green" [value]="data().counts.testsTracked" label="Tests tracked" />
+  <app-stat-card icon="cal" tone="amber" [value]="data().counts.daysSinceUpload + ' days'" label="Since last report" />
+</div>
+
+<div class="split">
+  <div class="stack">
+    <div class="grid cols-2">
+      @for (t of data().trends; track t.name) {
+        <section class="card">
+          <div class="card-title">
+            {{ t.name }} <span class="muted small">({{ t.unit }})</span>
+            <span class="spacer"></span>
+            <app-badge [tone]="t.flag | tone">{{ label(t) }}</app-badge>
+          </div>
+          <div class="small muted target">{{ target(t) }}</div>
+          <app-line-chart [points]="t.points" [refLow]="t.refLow" [refHigh]="t.refHigh" [unit]="t.unit" [name]="t.name" />
+        </section>
+      }
+    </div>
+
+    <section class="card">
+      <div class="card-title">Recent documents <span class="spacer"></span><a routerLink="/patient/records">View all</a></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Document</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (d of data().recentDocuments; track d.id) {
+              <tr>
+                <td><a class="strong doc-link" [routerLink]="['/patient/records', d.id]">{{ d.title }}</a></td>
+                <td class="muted">{{ d.type | docType }}</td>
+                <td class="muted">{{ d.reportDate | date: 'dd MMM yyyy' }}</td>
+                <td>
+                  @if (d.ocrConfidence < 0.7) {
+                    <app-badge tone="amber">Needs review</app-badge>
+                  } @else {
+                    <app-badge [tone]="d.status | tone">Ready</app-badge>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="card-title">New alerts <span class="spacer"></span><a routerLink="/patient/alerts">See all</a></div>
+      @for (a of data().alerts; track a.id) {
+        <div class="alert" [attr.data-sev]="a.severity">
+          <span class="bar"></span>
+          <div>
+            <app-badge [tone]="a.severity | tone">{{ a.severity }}</app-badge>
+            <p class="small">{{ a.message }}</p>
+          </div>
+        </div>
+      } @empty {
+        <p class="muted">No new alerts. Nice.</p>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-title"><app-icon name="chat" [size]="17" /> Suggested next steps</div>
+      <ol class="steps">
+        @for (g of data().nextSteps; track g.id) {
+          <li><b>{{ g.title }}</b><span class="small muted">{{ g.reason }}</span></li>
+        } @empty {
+          <li>You are all caught up.</li>
+        }
+      </ol>
+      <a class="btn block" routerLink="/patient/assistant"><app-icon name="chat" [size]="16" /> Ask the AI assistant</a>
+      <p class="small muted note">Information only, not a diagnosis. Please talk to your doctor.</p>
+    </section>
+  </aside>
+</div>

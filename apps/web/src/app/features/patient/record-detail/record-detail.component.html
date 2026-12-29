@@ -1,0 +1,101 @@
+@if (doc(); as d) {
+  <app-page-header [title]="d.title" [subtitle]="(d.type | docType) + ' - ' + (d.reportDate | date: 'dd MMM yyyy') + (d.hospitalName ? ' - ' + d.hospitalName : '')">
+    <a class="btn secondary" routerLink="/patient/records"><app-icon name="file" [size]="16" /> All records</a>
+    <a class="btn" routerLink="/patient/assistant"><app-icon name="chat" [size]="16" /> Ask AI about this</a>
+  </app-page-header>
+
+  <div class="layout">
+    <section class="card original">
+      <div class="card-title">Original document <span class="spacer"></span><app-badge [tone]="d.ocrConfidence < 0.7 ? 'amber' : 'green'">OCR {{ d.ocrConfidence * 100 | number: '1.0-0' }}%</app-badge></div>
+      <div class="paper" aria-label="Preview placeholder of the uploaded document">
+        <div class="l w55"></div><div class="l w35 light"></div>
+        @for (w of [92, 78, 85, 60]; track $index) { <div class="l light" [style.width.%]="w"></div> }
+        <hr />
+        @for (o of d.observations; track o.id) {
+          <div class="hl"><span class="l light" [style.width.px]="90 + $index * 12"></span><mark>{{ o.name }} {{ o.value }} {{ o.unit }}</mark></div>
+        }
+        @for (m of d.medications; track m.drug) {
+          <div class="hl"><mark>{{ m.drug }} {{ m.dose }} - {{ m.frequency }}</mark></div>
+        }
+        <hr />
+        @for (w of [88, 70, 80]; track $index) { <div class="l light" [style.width.%]="w"></div> }
+      </div>
+      <p class="small muted">Demo preview. The real app shows the uploaded PDF or photo here.</p>
+    </section>
+
+    <div class="stack">
+      @if (changed().length) {
+        <section class="card highlight">
+          <div class="card-title"><app-icon name="chat" [size]="17" /> What changed since your last report</div>
+          <div class="changes">
+            @for (o of changed(); track o.id) {
+              <div class="change">
+                <div class="small muted">{{ o.name }}</div>
+                <div class="big">{{ o.previousValue }} &rarr; {{ o.value }} <span class="small muted">{{ o.unit }}</span></div>
+                <app-badge [tone]="o.flag === 'NORMAL' ? 'green' : 'red'">{{ delta(o.value, o.previousValue!) }}</app-badge>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      @if (d.observations.length) {
+        <section class="card">
+          <div class="card-title">Extracted values <span class="spacer"></span><span class="small muted">Please confirm they match your report</span></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Test</th><th>Result</th><th>Reference</th><th>Flag</th><th>Confidence</th><th></th></tr></thead>
+              <tbody>
+                @for (o of d.observations; track o.id) {
+                  <tr>
+                    <td class="strong">{{ o.name }}</td>
+                    <td>
+                      @if (editing() === o.id) {
+                        <input class="edit" type="number" step="any" [(ngModel)]="draft" (keyup.enter)="save(o.id)" [attr.aria-label]="'New value for ' + o.name" />
+                      } @else {
+                        <b>{{ o.value }}</b>&nbsp;<span class="muted small">{{ o.unit }}</span>
+                      }
+                    </td>
+                    <td class="muted">{{ o.refLow ?? '' }}{{ o.refLow !== null && o.refHigh !== null ? ' - ' : '' }}{{ o.refHigh !== null && o.refLow === null ? '< ' : '' }}{{ o.refHigh ?? '' }}</td>
+                    <td><app-badge [tone]="o.flag | tone">{{ o.flag === 'NORMAL' ? 'Normal' : o.flag === 'HIGH' ? 'High' : 'Low' }}</app-badge></td>
+                    <td [class.low]="o.confidence < 0.7">{{ o.confidence * 100 | number: '1.0-0' }}%</td>
+                    <td class="right">
+                      @if (editing() === o.id) {
+                        <button type="button" class="btn sm" (click)="save(o.id)">Save</button>
+                      } @else {
+                        <button type="button" class="icon-btn" (click)="edit(o.id, o.value)" [attr.aria-label]="'Edit ' + o.name"><app-icon name="edit" [size]="15" /></button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @for (o of lowConfidence(); track o.id) {
+            <div class="warn-box"><app-icon name="warn" [size]="17" /><span><b>{{ o.name }}</b> was hard to read ({{ o.confidence * 100 | number: '1.0-0' }}% confidence). Please check the value.</span></div>
+          }
+          <div class="row actions">
+            <button type="button" class="btn" (click)="confirmAll()" [disabled]="allConfirmed()"><app-icon name="check" [size]="16" /> {{ allConfirmed() ? 'All values confirmed' : 'Confirm all values' }}</button>
+          </div>
+        </section>
+      }
+
+      @if (d.medications.length) {
+        <section class="card">
+          <div class="card-title">Medicines found</div>
+          <ul class="meds">
+            @for (m of d.medications; track m.drug) {
+              <li><b>{{ m.drug }}</b> {{ m.dose }} <span class="muted">- {{ m.frequency }}</span></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (!d.observations.length && !d.medications.length) {
+        <section class="card"><app-empty-state icon="file" title="No values extracted" message="This document has no lab values or medicines we could read." /></section>
+      }
+    </div>
+  </div>
+} @else {
+  <section class="card"><app-empty-state icon="file" title="Document not found" message="It may have been removed."><a class="btn" routerLink="/patient/records">Back to records</a></app-empty-state></section>
+}

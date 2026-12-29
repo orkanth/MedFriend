@@ -1,0 +1,30 @@
+<app-page-header title="My profile" subtitle="Your account details." />
+
+@if (user(); as u) {
+  <form class="card narrow" [formGroup]="form" (ngSubmit)="save()">
+    <div class="head">
+      <span class="av">{{ u.fullName[0] }}</span>
+      <div><b>{{ u.fullName }}</b><div class="small muted">{{ u.email }}</div></div>
+      <span class="spacer"></span>
+      <app-badge tone="blue">{{ u.role }}</app-badge>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="field"><label for="phone">Phone</label><div class="control"><input id="phone" formControlName="phone" /></div></div>
+      @if (u.role === 'PATIENT') {
+        <div class="field"><label for="dob">Date of birth</label><div class="control"><input id="dob" type="date" formControlName="dob" /></div></div>
+        <div class="field"><label for="sex">Sex</label><div class="control"><select id="sex" formControlName="sex"><option>Male</option><option>Female</option><option>Other</option></select></div></div>
+        <div class="field"><label for="bg">Blood group</label><div class="control"><select id="bg" formControlName="bloodGroup">@for (b of ['A+','A-','B+','B-','AB+','AB-','O+','O-']; track b) { <option>{{ b }}</option> }</select></div></div>
+        <div class="field"><label for="al">Allergies</label><div class="control"><input id="al" formControlName="allergies" /></div></div>
+        <div class="field"><label for="co">Known conditions</label><div class="control"><input id="co" formControlName="conditions" /></div></div>
+      } @else {
+        <div class="field"><label for="reg">Registration number</label><div class="control"><input id="reg" formControlName="registrationNo" /></div></div>
+      }
+    </div>
+
+    <div class="row">
+      <button class="btn" type="submit">Save changes</button>
+      @if (saved()) { <span class="success-box" role="status">Saved</span> }
+    </div>
+  </form>
+}

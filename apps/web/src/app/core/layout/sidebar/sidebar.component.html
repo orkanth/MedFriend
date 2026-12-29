@@ -1,0 +1,20 @@
+<aside class="side" [class.open]="open()" aria-label="Main navigation">
+  <div class="logo"><span class="mark"><app-icon name="heart" [size]="19" /></span>MedFriend</div>
+
+  <nav>
+    @for (item of items(); track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="on" (click)="navigated.emit()">
+        <app-icon [name]="item.icon" [size]="19" />
+        <span>{{ item.label }}</span>
+        @if (item.badge && item.badge() > 0) {
+          <span class="badge-count">{{ item.badge() }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="foot">
+    <div class="note"><b>{{ note().title }}</b><br />{{ note().text }}</div>
+    <button type="button" class="out" (click)="auth.logout()"><app-icon name="logout" [size]="17" /> Sign out</button>
+  </div>
+</aside>

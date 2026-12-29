@@ -1,0 +1,7 @@
+.stat { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--blue-100); color: var(--blue-700); }
+.ico[data-tone='red'] { background: var(--red-bg); color: var(--red); }
+.ico[data-tone='amber'] { background: var(--amber-bg); color: var(--amber); }
+.ico[data-tone='green'] { background: var(--green-bg); color: var(--green); }
+.value { font-size: 26px; font-weight: 700; line-height: 1; }
+.label { font-size: 12.5px; color: var(--muted); margin-top: 4px; }

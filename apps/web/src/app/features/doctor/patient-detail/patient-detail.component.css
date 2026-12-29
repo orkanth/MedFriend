@@ -1,0 +1,6 @@
+.profile { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+.profile div { display: flex; flex-direction: column; gap: 4px; }
+.al { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+.al:last-child { border-bottom: 0; }
+.chat { position: sticky; top: 16px; height: calc(100vh - 140px); min-height: 480px; }
+@media (max-width: 1100px) { .chat { position: static; height: 70vh; } }

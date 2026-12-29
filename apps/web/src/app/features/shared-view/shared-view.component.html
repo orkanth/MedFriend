@@ -1,0 +1,45 @@
+<div class="page">
+  <header class="bar"><span class="logo"><app-icon name="heart" [size]="18" /></span><b>MedFriend</b><span class="spacer"></span><app-badge>Shared health summary</app-badge></header>
+
+  <main>
+    @switch (view()) {
+      @case ('loading') { <div class="center"><span class="spinner"></span> Loading...</div> }
+      @case ('pin') {
+        <form class="card box" (ngSubmit)="load(pin)">
+          <app-icon name="lock" [size]="28" />
+          <h2>This link is protected</h2>
+          <p class="muted">Enter the 4-digit PIN you were given.</p>
+          <input name="pin" [(ngModel)]="pin" inputmode="numeric" maxlength="4" aria-label="PIN" class="pin" />
+          @if (pinError()) { <div class="error-box" role="alert">Wrong PIN. Please try again.</div> }
+          <button class="btn block" type="submit">Open</button>
+        </form>
+      }
+      @case ('invalid') {
+        <div class="card box">
+          <app-icon name="link" [size]="28" />
+          <h2>This link is not available</h2>
+          <p class="muted">It may have expired or been turned off by its owner.</p>
+          <a class="btn" routerLink="/login">Go to MedFriend</a>
+        </div>
+      }
+      @case ('ok') {
+        @if (snapshot(); as s) {
+          <div class="intro">
+            <h1>{{ s.patientName ? s.patientName + "'s" : 'A' }} health trends</h1>
+            <p class="muted small">Snapshot from {{ s.generatedAt | date: 'dd MMM yyyy' }} - link valid until {{ s.expiresAt | date: 'dd MMM yyyy' }}. Read only - no doctor, hospital or document details are included.</p>
+          </div>
+          <div class="grid cols-2">
+            @for (t of s.trends; track t.name) {
+              <section class="card">
+                <div class="card-title">{{ t.name }} <span class="small muted">({{ t.unit }})</span><span class="spacer"></span><app-badge [tone]="t.flag | tone">{{ label(t) }}</app-badge></div>
+                <div class="small muted tgt">{{ target(t) }}</div>
+                <app-line-chart [points]="t.points" [refLow]="t.refLow" [refHigh]="t.refHigh" [unit]="t.unit" [name]="t.name" />
+              </section>
+            }
+          </div>
+          <p class="small muted foot">This is information only and not medical advice.</p>
+        }
+      }
+    }
+  </main>
+</div>

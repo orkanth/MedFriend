@@ -1,0 +1,33 @@
+<app-page-header title="AI Assistant" subtitle="Ask questions about your health records." />
+
+<div class="split">
+  <div class="chat">
+    <app-chat-panel mode="PATIENT" title="Health Assistant" subtitle="Answers use only your own records"
+                    intro="Ask about your reports, trends or medicines. Every answer shows where it came from."
+                    [suggestions]="suggestions" />
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="card-title">Records the AI can use</div>
+      @for (c of counts(); track c.label) {
+        <div class="row between"><span>{{ c.label }}</span><b>{{ c.n }}</b></div>
+      }
+    </section>
+    <section class="card">
+      <div class="card-title"><app-icon name="shield" [size]="16" /> Good to know</div>
+      <ul class="know small muted">
+        <li>Every answer shows which document it came from.</li>
+        <li>The assistant cannot diagnose or prescribe.</li>
+        <li>If you describe an emergency, call your local emergency number right away.</li>
+      </ul>
+    </section>
+    @if (gaps().length) {
+      <section class="card missing">
+        <div class="card-title"><app-icon name="warn" [size]="16" /> Missing information</div>
+        <p class="small">{{ gaps()[0].reason }}</p>
+        <a class="btn sm" routerLink="/patient/upload">Upload now</a>
+      </section>
+    }
+  </aside>
+</div>

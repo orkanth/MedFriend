@@ -1,0 +1,82 @@
+<app-page-header title="Share my dashboard" subtitle="Share graphs and changes - never doctor or hospital details." />
+
+<div class="layout">
+  <div class="stack">
+    <section class="card">
+      <div class="card-title">1. Choose what to share</div>
+      @for (t of trends(); track t.name) {
+        <label class="pick">
+          <input type="checkbox" [checked]="selected().includes(t.name)" (change)="toggle(t.name)" />
+          <span class="info"><b>{{ t.name }}</b><span class="small muted">{{ t.points.length }} results - latest {{ t.latest }} {{ t.unit }}</span></span>
+          <app-badge [tone]="t.flag === 'NORMAL' ? 'green' : 'red'">{{ t.flag === 'NORMAL' ? 'In range' : 'Out of range' }}</app-badge>
+        </label>
+      }
+      @if (!selected().length) { <div class="hint">Pick at least one test.</div> }
+    </section>
+
+    <form class="card" [formGroup]="form" (ngSubmit)="create()">
+      <div class="card-title">2. Link settings</div>
+      <div class="grid cols-2">
+        <div class="field"><label for="exp">Link expires in</label>
+          <div class="control"><select id="exp" formControlName="expiresInDays"><option [value]="1">1 day</option><option [value]="7">7 days</option><option [value]="30">30 days</option></select></div></div>
+        <div class="field"><label for="pin">PIN <span class="muted">(optional, 4 digits)</span></label>
+          <div class="control"><input id="pin" formControlName="pin" inputmode="numeric" maxlength="4" placeholder="e.g. 1234" [class.invalid]="form.controls.pin.invalid && form.controls.pin.touched" /></div>
+          @if (form.controls.pin.invalid && form.controls.pin.touched) { <div class="hint">Use exactly 4 digits.</div> }</div>
+      </div>
+      <label class="check name"><input type="checkbox" formControlName="showName" /> Show my name on the shared page</label>
+      <button class="btn block" type="submit" [disabled]="!selected().length">Create share link</button>
+    </form>
+
+    <section class="card never">
+      <div class="card-title"><app-icon name="lock" [size]="17" /> Never shared</div>
+      <div class="row wrap">@for (n of never; track n) { <app-badge>{{ n }}</app-badge> }</div>
+    </section>
+  </div>
+
+  <div class="stack">
+    @if (created(); as link) {
+      <section class="card ok">
+        <div class="card-title"><app-icon name="check" [size]="17" /> Link created</div>
+        <div class="linkbox"><app-icon name="link" [size]="16" /><span class="url">{{ url(link) }}</span><button type="button" class="btn sm" (click)="copy(link)">{{ copied() ? 'Copied' : 'Copy link' }}</button></div>
+        <p class="small muted">Expires {{ link.expiresAt | date: 'dd MMM yyyy' }}{{ link.hasPin ? ' - PIN protected' : '' }}. In this demo the link works in this browser only.</p>
+        <a class="btn secondary sm" [href]="url(link)" target="_blank" rel="noopener">Open as a viewer</a>
+      </section>
+    }
+
+    <section class="card bg">
+      <div class="card-title">3. What your friend or doctor will see <app-badge tone="green">Preview</app-badge></div>
+      <div class="sheet">
+        <div class="row"><b>MedFriend</b><span class="spacer"></span><app-badge>Shared health summary</app-badge></div>
+        <p class="small muted">Read only - no doctor, hospital or file details</p>
+        <div class="grid cols-2">
+          @for (t of preview(); track t.name) {
+            <div class="mini"><b>{{ t.name }}</b>&nbsp;<span class="small muted">({{ t.unit }})</span>
+              <app-line-chart [points]="t.points" [refLow]="t.refLow" [refHigh]="t.refHigh" [unit]="t.unit" [name]="t.name" /></div>
+          } @empty { <p class="muted">Select tests to see a preview.</p> }
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Your links</div>
+      @if (shares.links().length) {
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Tests</th><th>Expires</th><th>Views</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            @for (l of shares.links(); track l.id) {
+              <tr>
+                <td>{{ l.tests.join(', ') }}</td>
+                <td class="muted">{{ l.expiresAt | date: 'dd MMM' }}</td>
+                <td class="muted">{{ l.views }}</td>
+                <td><app-badge [tone]="status(l).tone">{{ status(l).text }}</app-badge></td>
+                <td class="right">@if (!l.revoked) { <button type="button" class="btn danger sm" (click)="revoke(l)">Revoke</button> }</td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+      } @else {
+        <p class="muted">You have not shared anything yet.</p>
+      }
+    </section>
+  </div>
+</div>

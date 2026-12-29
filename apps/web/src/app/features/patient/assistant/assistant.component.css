@@ -1,0 +1,6 @@
+.chat { height: calc(100vh - 210px); min-height: 520px; }
+.between { display: flex; justify-content: space-between; padding: 4px 0; }
+.know { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.missing { background: var(--amber-bg); border-color: #fcd34d; color: #92400e; }
+.missing .btn { margin-top: 10px; background: var(--amber); }
+@media (max-width: 1100px) { .chat { height: 70vh; } }
